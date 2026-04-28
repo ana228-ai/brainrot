@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Нейромаркетинг: Взлом потребительского кода</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --lavender: #E0BBE4; --mint: #BFFCC6; --pink: #FFC8DD;
+            --soft-blue: #C6D4F1; --blue: #4A90E2; --bg: #FAFAFC; --text: #2D2D44;
+            --text-light: #6B6B8A; --white: #FFFFFF;
+            --shadow: 0 10px 40px rgba(140, 100, 180, 0.15);
+            --shadow-hover: 0 20px 60px rgba(140, 100, 180, 0.25);
+            --gradient-1: linear-gradient(135deg, var(--lavender), var(--pink));
+            --gradient-2: linear-gradient(135deg, var(--mint), var(--soft-blue));
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif; background: var(--bg);
+            color: var(--text); line-height: 1.6; overflow-x: hidden;
+        }
+        h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; font-weight: 700; }
+        
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-15px); } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .particles {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .particle {
+            position: absolute; width: 8px; height: 8px;
+            background: var(--lavender); border-radius: 50%;
+            opacity: 0.3; animation: float 6s ease-in-out infinite;
+        }
+        .particle:nth-child(2) { left: 20%; animation-delay: 1s; background: var(--mint); }
+        .particle:nth-child(3) { left: 40%; animation-delay: 2s; background: var(--pink); }
+        .particle:nth-child(4) { left: 60%; animation-delay: 3s; }
+        .particle:nth-child(5) { left: 80%; animation-delay: 4s; background: var(--soft-blue); }
+
+        nav {
+            position: fixed; top: 0; width: 100%; padding: 1rem 2rem;
+            display: flex; justify-content: center; gap: 2rem;
+            background: rgba(250, 250, 252, 0.9); backdrop-filter: blur(10px);
+            z-index: 100; border-bottom: 1px solid rgba(224, 187, 228, 0.3);
+        }
+        nav a {
+            color: var(--text); text-decoration: none; font-weight: 500;
+            font-size: 0.95rem; padding: 0.5rem 1rem; border-radius: 20px;
+            transition: all 0.3s ease; position: relative;
+        }
+        nav a:hover, nav a.active { background: var(--gradient-1); color: var(--white); }
+        nav a::after {
+            content: ''; position: absolute; bottom: -5px; left: 50%;
+            width: 0; height: 2px; background: var(--lavender);
+            transition: all 0.3s ease; transform: translateX(-50%); border-radius: 2px;
+        }
+        nav a:hover::after { width: 80%; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+        .hero {
+            min-height: 100vh; display: flex; align-items: center;
+            justify-content: center; text-align: center; padding: 6rem 2rem 4rem; position: relative;
+        }
+        .hero-content { max-width: 800px; }
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem); margin-bottom: 1.5rem;
+            background: var(--gradient-1); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.2;
+        }
+        .hero p { font-size: 1.25rem; color: var(--text-light); margin-bottom: 2.5rem; max-width: 600px; margin: 0 auto 2.5rem; }
+        
+        .manul-hero {
+            width: 200px; height: 200px; margin: 2rem auto;
+            animation: float 4s ease-in-out infinite; position: relative; font-size: 120px;
+            filter: drop-shadow(0 10px 30px rgba(140, 100, 180, 0.3));
+        }
+        .manul-ring {
+            position: absolute; top: 50%; left: 50%; width: 280px; height: 280px;
+            border: 3px dashed var(--lavender); border-radius: 50%;
+            transform: translate(-50%, -50%); animation: rotate 20s linear infinite;
+            opacity: 0.5; pointer-events: none;
+        }
+
+        .btn {
+            display: inline-block; padding: 1rem 2.5rem; background: var(--gradient-1);
+            color: var(--white); text-decoration: none; border-radius: 50px;
+            font-weight: 600; font-family: 'Montserrat', sans-serif;
+            transition: all 0.3s ease; border: none; cursor: pointer;
+            position: relative; overflow: hidden; box-shadow: var(--shadow);
+            margin: 0.5rem;
+        }
+        .btn::before {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        .btn:hover::before { left: 100%; }
+        .btn:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+        
+        .btn-secondary {
+            background: var(--gradient-2);
+        }
+
+        .manul-tip {
+            margin-top: 2rem; padding: 1rem 1.5rem; background: var(--gradient-2);
+            border-radius: 20px; display: inline-flex; align-items: center;
+            gap: 0.75rem; font-size: 0.95rem; animation: pulse 3s ease-in-out infinite;
+        }
+        .manul-tip::before { content: "💬"; }
+
+        section { padding: 5rem 0; }
+        .section-title { text-align: center; font-size: 2.2rem; margin-bottom: 1rem; }
+        .section-subtitle { text-align: center; color: var(--text-light); max-width: 600px; margin: 0 auto 3rem; }
+
+        .brain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; }
+        .brain-card {
+            background: var(--white); border-radius: 24px; padding: 2rem;
+            text-align: center; box-shadow: var(--shadow); transition: all 0.3s ease;
+            border: 2px solid transparent; position: relative; overflow: hidden;
+        }
+        .brain-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-hover); border-color: var(--lavender); }
+        .brain-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-1); }
+        .brain-icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+        .brain-card h3 { margin-bottom: 0.75rem; font-size: 1.3rem; }
+        .brain-card.limbic .brain-icon { color: var(--pink); }
+        .brain-card.prefrontal .brain-icon { color: var(--mint); }
+        .brain-card.striatum .brain-icon { color: var(--lavender); }
+
+        .archetypes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
+        .archetype-card {
+            background: var(--white); border-radius: 20px; padding: 1.5rem;
+            text-align: center; box-shadow: var(--shadow); transition: all 0.3s ease;
+            position: relative; overflow: hidden; border: 2px solid transparent;
+        }
+        .archetype-card:hover { transform: translateY(-10px) scale(1.02); box-shadow: var(--shadow-hover); border-color: var(--lavender); }
+        .archetype-card::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(224, 187, 228, 0.2), transparent);
+            transform: rotate(45deg); transition: all 0.5s; opacity: 0;
+        }
+        .archetype-card:hover::before { animation: shimmer 1.5s infinite; opacity: 1; }
+        .archetype-emoji { font-size: 2.5rem; margin-bottom: 0.75rem; display: block; }
+        .archetype-card h4 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+        .archetype-card p { font-size: 0.9rem; color: var(--text-light); }
+        .archetype-number {
+            position: absolute; top: 1rem; right: 1rem; background: var(--gradient-1);
+            color: white; width: 28px; height: 28px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600;
+        }
+
+        .manual-explains {
+            background: var(--gradient-2); border-radius: 30px; padding: 2.5rem; margin: 2rem 0;
+        }
+        .explains-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .explain-card {
+            background: rgba(255, 255, 255, 0.9); border-radius: 20px; padding: 1.5rem;
+            display: flex; gap: 1rem; align-items: flex-start;
+        }
+        .explain-card .manul { font-size: 2rem; flex-shrink: 0; }
+        .explain-card h4 { margin-bottom: 0.5rem; font-size: 1.1rem; }
+        .explain-card p { font-size: 0.95rem; color: var(--text-light); }
+
+        .cases-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+        .case-card {
+            background: var(--white); border-radius: 20px; padding: 1.75rem;
+            box-shadow: var(--shadow); transition: all 0.3s ease; border-left: 4px solid var(--lavender);
+        }
+        .case-card:hover { transform: translateX(5px); box-shadow: var(--shadow-hover); }
+        .case-card:nth-child(2) { border-left-color: var(--mint); }
+        .case-card:nth-child(3) { border-left-color: var(--blue); }
+        .case-card:nth-child(4) { border-left-color: var(--soft-blue); }
+        .case-card:nth-child(5) { border-left-color: var(--lavender); }
+        .case-card:nth-child(6) { border-left-color: var(--mint); }
+        .case-card h4 { margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+        .case-card p { font-size: 0.95rem; color: var(--text-light); }
+
+        .literature-list { list-style: none; max-width: 700px; margin: 0 auto; }
+        .literature-list li {
+            padding: 1rem 1.5rem; background: var(--white); border-radius: 16px;
+            margin-bottom: 1rem; box-shadow: var(--shadow); display: flex;
+            align-items: center; gap: 1rem; transition: all 0.3s ease;
+        }
+        .literature-list li:hover { transform: translateX(5px); border-left: 3px solid var(--lavender); }
+        .literature-list li::before { content: "📚"; font-size: 1.3rem; }
+        .literature-list strong { display: block; margin-bottom: 0.25rem; }
+        .literature-list span { color: var(--text-light); font-size: 0.95rem; }
+
+        .cta-section {
+            text-align: center; background: var(--gradient-1); border-radius: 30px;
+            padding: 4rem 2rem; margin: 3rem 0; color: var(--white);
+        }
+        .cta-section h2 { margin-bottom: 1rem; color: var(--white); }
+        .cta-section p { margin-bottom: 2rem; opacity: 0.95; }
+        .cta-section .btn { background: var(--white); color: var(--text); }
+        .cta-section .btn:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .cta-features { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-top: 2rem; font-size: 0.95rem; }
+        .cta-features span { display: flex; align-items: center; gap: 0.5rem; }
+        
+        .archetype-test {
+            background: linear-gradient(135deg, var(--soft-blue), var(--lavender));
+            border-radius: 30px; padding: 3rem 2rem; text-align: center; margin: 3rem 0;
+        }
+        .archetype-test h2 { margin-bottom: 1rem; color: var(--text); }
+        .archetype-test p { margin-bottom: 2rem; color: var(--text-light); max-width: 600px; margin-left: auto; margin-right: auto; }
+
+        footer { text-align: center; padding: 3rem 2rem; color: var(--text-light); font-size: 0.9rem; border-top: 1px solid rgba(224, 187, 228, 0.3); }
+
+        @media (max-width: 768px) {
+            nav { flex-wrap: wrap; padding: 0.75rem 1rem; gap: 0.5rem; }
+            nav a { font-size: 0.85rem; padding: 0.4rem 0.8rem; }
+            .hero { padding: 5rem 1.5rem 3rem; }
+            section { padding: 3.5rem 0; }
+            .section-title { font-size: 1.8rem; }
+        }
+        html { scroll-behavior: smooth; }
+        #theory, #archetypes, #biases, #cases, #literature { scroll-margin-top: 80px; }
+    </style>
+</head>
+<body>
+    <div class="particles">
+        <div class="particle"></div><div class="particle"></div>
+        <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    </div>
+
+    <nav>
+        <a href="#hero" class="active">Главная</a>
+        <a href="#theory">Теория</a>
+        <a href="#archetypes">Архетипы</a>
+        <a href="#biases">Искажения</a>
+        <a href="#cases">Кейсы</a>
+        <a href="#literature">Литература</a>
+    </nav>
+
+    <section class="hero" id="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Нейромаркетинг: Почему мозг говорит «Купить»?</h1>
+                <p>Погрузитесь в когнитивные науки и психологию брендинга через призму 12 архетипов Юнга. Образовательный проект с открытой теорией.</p>
+                <div class="manul-hero">🐱<div class="manul-ring"></div></div>
+                <a href="#theory" class="btn">📖 Изучить теорию</a>
+                <a href="#archetypes" class="btn btn-secondary">🎯 Узнать архетип бренда</a>
+                <div class="manul-tip">Твой стриатум уже хочет нажать на кнопку. Не сопротивляйся!</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="theory">
+        <div class="container">
+            <h2 class="section-title">🧠 Как работает мозг покупателя</h2>
+            <p class="section-subtitle">Три ключевые зоны, которые определяют 90% решений о покупке</p>
+            <div class="brain-grid">
+                <div class="brain-card limbic">
+                    <span class="brain-icon">❤️</span><h3>Лимбическая система</h3>
+                    <p>Центр эмоций и привязанности к бренду. Отвечает за «чувство» к продукту.</p>
+                </div>
+                <div class="brain-card prefrontal">
+                    <span class="brain-icon">🤔</span><h3>Префронтальная кора</h3>
+                    <p>Логика и анализ. Пытается читать отзывы и сравнивать цены, но часто проигрывает эмоциям.</p>
+                </div>
+                <div class="brain-card striatum">
+                    <span class="brain-icon">🎁</span><h3>Стриатум</h3>
+                    <p>Центр удовольствия. «Включается» при виде скидок -50% и ограниченных предложений.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="archetypes" style="background: rgba(224, 187, 228, 0.05);">
+        <div class="container">
+            <h2 class="section-title">🎴 12 Архетипов бренда</h2>
+            <p class="section-subtitle">Каждый успешный бренд играет по правилам одного из архетипов Юнга</p>
+            <div class="archetypes-grid">
+                <div class="archetype-card"><span class="archetype-number">1</span><span class="archetype-emoji">🦁</span><h4>Герой</h4><p>Победа, вызов, достижения</p></div>
+                <div class="archetype-card"><span class="archetype-number">2</span><span class="archetype-emoji">🧙</span><h4>Маг</h4><p>Трансформация, чудеса</p></div>
+                <div class="archetype-card"><span class="archetype-number">3</span><span class="archetype-emoji">👑</span><h4>Правитель</h4><p>Контроль, статус, элитарность</p></div>
+                <div class="archetype-card"><span class="archetype-number">4</span><span class="archetype-emoji">🎭</span><h4>Бунтарь</h4><p>Провокация, свобода, революция</p></div>
+                <div class="archetype-card"><span class="archetype-number">5</span><span class="archetype-emoji">🤗</span><h4>Заботливый</h4><p>Помощь, поддержка, безопасность</p></div>
+                <div class="archetype-card"><span class="archetype-number">6</span><span class="archetype-emoji">😄</span><h4>Шут</h4><p>Радость, юмор, лёгкость</p></div>
+                <div class="archetype-card"><span class="archetype-number">7</span><span class="archetype-emoji">💕</span><h4>Любовник</h4><p>Страсть, чувственность, близость</p></div>
+                <div class="archetype-card"><span class="archetype-number">8</span><span class="archetype-emoji">🌿</span><h4>Простодушный</h4><p>Естественность, простота, искренность</p></div>
+                <div class="archetype-card"><span class="archetype-number">9</span><span class="archetype-emoji">🔍</span><h4>Искатель</h4><p>Свобода, открытия, автономия</p></div>
+                <div class="archetype-card"><span class="archetype-number">10</span><span class="archetype-emoji">👥</span><h4>Свой парень</h4><p>Принадлежность, равенство, доверие</p></div>
+                <div class="archetype-card"><span class="archetype-number">11</span><span class="archetype-emoji">🎨</span><h4>Творец</h4><p>Воображение, инновации, самовыражение</p></div>
+                <div class="archetype-card"><span class="archetype-number">12</span><span class="archetype-emoji">🦉</span><h4>Мудрец</h4><p>Знания, истина, экспертиза</p></div>
+            </div>
+            
+            <div class="archetype-test">
+                <h2>🎯 Какой архетип у твоего бренда?</h2>
+                <p>Изучи все 12 архетипов выше и определи, какой из них лучше всего описывает твой проект или любимый бренд</p>
+                <a href="#cases" class="btn">📚 Смотреть примеры брендов</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="biases">
+        <div class="container">
+            <h2 class="section-title">🐱 Манул объясняет</h2>
+            <p class="section-subtitle">Сложная теория простыми словами от твоего пушистого проводника</p>
+            <div class="manual-explains">
+                <div class="explains-grid">
+                    <div class="explain-card">
+                        <span class="manul">🐱</span><div><h4>Эффект якоря</h4><p>Когда видишь цену 5000₽ зачёркнутую и 1990₽ рядом — мозг цепляется за первую цифру. Это не ты, это когнитивное искажение!</p></div>
+                    </div>
+                    <div class="explain-card">
+                        <span class="manul">🐱</span><div><h4>Дефицит</h4><p>«Осталось 2 штуки» — и твой стриатум кричит «БЕРИ!». Бренды знают: ограниченность = ценность в глазах мозга.</p></div>
+                    </div>
+                    <div class="explain-card">
+                        <span class="manul">🐱</span><div><h4>Социальное доказательство</h4><p>«10 000 человек купили» — и твой мозг думает: «Раз все берут, значит, надо и мне». Стадный инстинкт в действии!</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="cases" style="background: rgba(191, 252, 198, 0.08);">
+        <div class="container">
+            <h2 class="section-title">🛍️ Реальные кейсы</h2>
+            <p class="section-subtitle">Как бренды используют нейромаркетинг в жизни, которую ты знаешь</p>
+            <div class="cases-grid">
+                <div class="case-card"><h4>🛍️ Золотое Яблоко</h4><p>Магия трансформации: почему выходишь с полной корзиной, хотя зашла «только посмотреть».</p></div>
+                <div class="case-card"><h4>🚀 Яндекс Лавка</h4><p>Дофамин за 15 минут: таймер обратного отсчёта активирует страх упустить выгоду.</p></div>
+                <div class="case-card"><h4>💙 Ozon</h4><p>Синий захват, зачёркнутые цены и пуши о скидках — идеальный шторм для стриатума.</p></div>
+                <div class="case-card"><h4>🎵 Яндекс Музыка</h4><p>Персонализация «Моя волна»: алгоритмы знают твои вкусы лучше, чем ты сам.</p></div>
+                <div class="case-card"><h4>💬 VK</h4><p>Социальное доказательство: лайки, счётчики и «друзья тоже смотрят» — мощный триггер.</p></div>
+                <div class="case-card"><h4>🛵 Самокат</h4><p>Срочность и дефицит: «осталось 2 штуки» заставляет принимать решение за секунды.</p></div>
+            </div>
+            <div style="text-align: center; margin-top: 2rem; padding: 1.5rem; background: rgba(255, 200, 221, 0.2); border-radius: 20px;">
+                <p style="font-style: italic; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                    <span>🐱</span> Теперь ты знаешь, почему открываешь Ozon "просто посмотреть" и закрываешь через час с корзиной на 5000₽
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="literature">
+        <div class="container">
+            <h2 class="section-title">📚 Рекомендуемая литература</h2>
+            <p class="section-subtitle">Книги, которые помогут глубже понять нейромаркетинг</p>
+            <ul class="literature-list">
+                <li><div><strong>Роджер Дули</strong><span>«Нейромаркетинг»</span></div></li>
+                <li><div><strong>Дэвид Льюис</strong><span>«Нейромаркетинг в действии»</span></div></li>
+                <li><div><strong>Дуглас Ван Прает</strong><span>«Бессознательный брендинг»</span></div></li>
+                <li><div><strong>Карл Густав Юнг</strong><span>«Архетипы»</span></div></li>
+                <li><div><strong>Дэниэл Канеман</strong><span>«Думай медленно, решай быстро»</span></div></li>
+                <li><div><strong>Роберт Чалдини</strong><span>«Психология влияния»</span></div></li>
+            </ul>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <div class="cta-section">
+                <h2>✨ Открытая теория для всех</h2>
+                <p>Знания о нейромаркетинге должны быть доступны каждому. Изучай, применяй, делись.</p>
+                <div class="cta-features">
+                    <span>📖 Полностью бесплатно</span>
+                    <span>🎓 Образовательный проект</span>
+                    <span>💜 Без регистрации</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 НейроКурс. Сделано с любовью ❤️</p>
+        <p style="margin-top: 0.5rem; font-size: 0.85rem;"><span>🐱</span> Манул одобряет свободный доступ к знаниям</p>
+    </footer>
+
+    <script>
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId && targetId.startsWith('#')) {
+                    const targetSection = document.querySelector(targetId);
+                    if (targetSection) {
+                        targetSection.scrollIntoView({ behavior: 'smooth' });
+                        document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+                        this.classList.add('active');
+                    }
+                }
+            });
+        });
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('nav a');
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                if (pageYOffset >= sectionTop) current = section.getAttribute('id');
+            });
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+            });
+        });
+        document.querySelectorAll('.brain-card, .archetype-card, .case-card').forEach(card => {
+            card.addEventListener('mouseenter', function() { this.style.zIndex = '10'; });
+            card.addEventListener('mouseleave', function() { this.style.zIndex = '1'; });
+        });
+    </script>
+</body>
+</html>
